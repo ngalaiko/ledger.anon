@@ -1,0 +1,15 @@
+when:
+  - event: [push, pull_request]
+    branch: master
+engine: microvm
+image: nixos
+dependencies: [nodejs_22, yarn, hledger]
+steps:
+  - name: Build charts and read the journal
+    command: |
+      unset GITHUB_MIRROR_KEY_B64
+      set -eu
+      hledger -f main.ledger stats >/dev/null
+      cd charts
+      yarn install --frozen-lockfile
+      yarn build

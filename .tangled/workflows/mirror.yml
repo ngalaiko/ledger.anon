@@ -1,0 +1,25 @@
+when:
+  - event: push
+    branch: '**'
+    tag: '**'
+engine: microvm
+image: nixos
+clone:
+  skip: true
+dependencies:
+  - git
+  - openssh
+  - coreutils
+steps:
+  - name: Mirror branches and tags to GitHub
+    command: |
+      set -euo pipefail
+      umask 077
+      dir=$(mktemp -d)
+      trap 'rm -rf "$dir"' EXIT
+      printf '%s' "$GITHUB_MIRROR_KEY_B64" | base64 -d > "$dir/key"
+      unset GITHUB_MIRROR_KEY_B64
+      printf '%s\n' '[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$dir/known_hosts"
+      export GIT_SSH_COMMAND="ssh -F /dev/null -i $dir/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$dir/known_hosts"
+      git clone --bare "$TANGLED_REPO_URL" "$dir/repo"
+      git -C "$dir/repo" push --atomic "ssh://git@ssh.github.com:443/ngalaiko/$TANGLED_REPO_NAME.git" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'

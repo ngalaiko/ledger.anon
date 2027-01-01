@@ -27,7 +27,7 @@
       {#each navigation as { title, pathname }}
         <li
           class={`cursor-pointer p-2 text-gray-700 ${
-            $page.url.pathname === pathname ? 'bg-gray-50 ' : ''
+            typeof window !== 'undefined' && $page.url.pathname === pathname ? 'bg-gray-50 ' : ''
           }`}
           on:click|preventDefault={() => goto(pathname)}
         >
